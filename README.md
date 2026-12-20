@@ -25,4 +25,5 @@ Then do these two things:
 - WhatsApp shows the same envelope preview for every letter, because the letter itself sits after the `#`, which link previews ignore. A personalised preview ("A letter from Sam") needs a small server. It's a good later upgrade.
 - Very long letters make very long links. A page of writing is fine, but a novel isn't.
 - The design (fonts, envelopes, paper) is all inside `index.html`. Fonts load from Google Fonts.
+- Writers can take or choose one photo to go with a letter. It is shrunk to about 30 KB so it fits inside the link, which makes links with photos long: fine on WhatsApp, but some text-message apps may cut them short.
 - Writers can choose a writing style (six fonts) and an ink colour (eight inks). The words are set so the bottoms of the letters sit on the ruled lines.
