@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed</title>
+<meta name="claude:search" content="A letter-writing web app that sends letters inside digital envelopes. Write on Art Nouveau, Classical or Modern minimalist stationery with plain, lined or French ruled paper, or upload a photo of a handwritten letter, then seal it and share a link by WhatsApp or text. The recipient taps the envelope to break the seal and unfold the letter.">
+<!-- Link preview for WhatsApp and Messages. Once this is on a website, change og-image.png to the full address, e.g. https://www.example.com/og-image.png -->
+<meta property="og:title" content="You’ve got a letter">
+<meta property="og:description" content="Sealed in an envelope. Tap to open it.">
+<meta property="og:image" content="https://nirshaki-cell.github.io/text2letter/og-image.png">
+<meta property="og:url" content="https://nirshaki-cell.github.io/text2letter/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2D3A33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Italiana&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E9,#1D1A17);--ink:light-dark(#23201C,#F1E9DC);--soft:light-dark(#5E574D,#C9BFB0);--line:light-dark(#E2D8C8,#3A342D);--card:light-dark(#FFFFFF,#2A2621);--tint:light-dark(#EFE8DC,#2F2A24);--accent:light-dark(#8C2F2B,#E08A7F);--btn:#8C2F2B;--table:#2D3A33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:440px;margin:0 auto;padding:20px 20px 32px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.brand{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--accent)}
+.muted{color:var(--soft)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-size:36px}
+.link-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font-weight:500;font-size:15px;cursor:pointer;text-decoration:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--tint)}
+.seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;font-weight:500;font-size:15px;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.row{display:flex;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;flex:1}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--soft)}
+.field input{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.chips{display:flex;gap:8px}
+.chip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:6px 4px;border:2px solid transparent;border-radius:12px;background:var(--tint);color:var(--soft);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--card);color:var(--ink)}
+.mini{position:relative;display:block;width:44px;height:29px;border-radius:2px;background:var(--ep);box-shadow:0 1px 3px rgba(0,0,0,.28);overflow:hidden}
+.mini::before{content:"";position:absolute;inset:0 0 auto;height:17px;background:var(--ef);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mini::after{content:"";position:absolute;left:17px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--es)}
+.mini.st-modern::after{left:20px;top:14px;width:4px;height:4px}
+.mini.st-modern{box-shadow:0 0 0 1px #1E1E1E}
+.mini.st-nouveau{box-shadow:0 0 0 1px #B08A3E,0 1px 3px rgba(0,0,0,.25)}
+.thumb{display:block;width:24px;height:30px;border-radius:2px;background-color:#FFFDF8;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.t-lined{background-image:linear-gradient(to right,transparent 5px,#E4A9A3 5px,#E4A9A3 6px,transparent 6px),repeating-linear-gradient(to bottom,transparent 0 5px,#C7D7E8 5px 6px)}
+.t-french{background-image:linear-gradient(to right,transparent 6px,#E3A0AE 6px,#E3A0AE 7px,transparent 7px),repeating-linear-gradient(to bottom,transparent 0 7px,#B9AAD6 7px 8px),repeating-linear-gradient(to bottom,transparent 0 1px,#E8E0EF 1px 2px),repeating-linear-gradient(to right,transparent 0 7px,#E8E0EF 7px 8px)}
+.sheetbox{position:relative;display:flex;flex-direction:column;height:min(56vh,460px);min-height:300px;border-radius:4px;overflow:hidden;background:var(--paper);color:var(--pink);font-family:var(--font);font-size:var(--fs);box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 28px rgba(0,0,0,.14)}
+.sheetbox::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:var(--frame);border-radius:4px}
+.sheetbox:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.ta{flex:1;width:100%;margin:0;border:0;resize:none;outline:none;background-color:transparent;background-attachment:local;color:var(--pink);font:inherit;line-height:32px;padding:0 var(--pr) 16px var(--pl)}
+.ta::placeholder{color:#8A8174}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:320px;padding:24px;border:2px dashed light-dark(#C9B9A2,#5A5047);border-radius:16px;background:var(--card);text-align:center;cursor:pointer}
+.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.drop h2{font-size:26px}
+.drop img{max-width:100%;max-height:260px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;cursor:pointer;text-decoration:none}
+.primary{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;width:100%;border:0;border-radius:16px;background:var(--btn);color:#FFF8EF;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.err{margin:0;color:var(--accent);font-size:14px;font-weight:500}
+</style>
+<section id="compose" class="wrap" aria-labelledby="compose-h">
+  <div class="top">
+    <div><p class="brand">Sealed</p><h1 id="compose-h">Write a letter</h1></div>
+    <button type="button" class="link-btn" id="to-list">My letters</button>
+  </div>
+  <div class="seg" role="group" aria-label="How to add your letter">
+    <button type="button" id="m-write" aria-pressed="true">Write it here</button>
+    <button type="button" id="m-upload" aria-pressed="false">Upload a letter</button>
+  </div>
+  <div class="row">
+    <div class="field"><label for="to">To</label><input id="to" type="text" placeholder="Their name" autocomplete="off"></div>
+    <div class="field"><label for="from">From</label><input id="from" type="text" placeholder="Your name" autocomplete="name"></div>
+  </div>
+  <div><p class="lbl" id="style-l" style="margin:0 0 6px">Envelope and stationery</p><div class="chips" role="group" aria-labelledby="style-l" id="styles"></div></div>
+  <div id="write-area" style="display:flex;flex-direction:column;gap:16px">
+    <div><p class="lbl" id="paper-l" style="margin:0 0 6px">Paper</p><div class="chips" role="group" aria-labelledby="paper-l" id="papers"></div></div>
+    <div class="sheetbox" id="sheetbox">
+      <div class="shead"><span class="sdate" id="cdate"></span><svg class="orn" width="180" height="32" viewBox="0 0 220 40" aria-hidden="true"><use href="#orn"/></svg><span class="bar"></span></div>
+      <label for="body" class="vh">Your letter</label>
+      <textarea id="body" class="ta" placeholder="Dear …"></textarea>
+    </div>
+    <button type="button" class="link-btn" id="sample" style="align-self:flex-start">Fill in a sample letter</button>
+  </div>
+  <div id="upload-area" hidden>
+    <label class="drop" id="drop">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>
+      <h2>Add your letter</h2>
+      <img id="up-prev" alt="Your uploaded letter" hidden>
+      <span class="muted" id="up-note" style="max-width:300px">A photo or scan of a handwritten page, or a PDF. It goes in the envelope style you picked above.</span>
+      <span class="pill">Choose a file</span>
+      <input id="file" type="file" accept="image/*,application/pdf" class="vh">
+    </label>
+  </div>
+  <p class="err" id="c-err" role="alert"></p>
+  <button type="button" class="primary" id="seal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Seal the envelope</button>
+</section>
+
+<style>
+.sealed h1{font-size:36px}
+.stage{display:flex;justify-content:center;padding:8px 0 14px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-size:16px;font-weight:500;cursor:pointer;text-align:left}
+.ico{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:10px;background:light-dark(#F3E6E2,#3A2826);color:var(--accent)}
+.linkbox{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--tint);font-size:14px;color:var(--soft)}
+.note{margin:0;padding:12px 14px;border-radius:12px;background:var(--tint);font-size:14px;line-height:1.45;color:var(--soft)}
+</style>
+<section id="sealed" class="wrap sealed" hidden aria-labelledby="sealed-h">
+  <button type="button" class="link-btn" id="back-edit" style="align-self:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Edit letter</button>
+  <div><h1 id="sealed-h">Sealed and ready</h1><p class="muted" style="margin:8px 0 0">Choose how to send it. They’ll get an envelope to tap open, not a plain message.</p></div>
+  <div class="stage" id="s-env"></div>
+  <p class="lbl" style="margin:0">Send by</p>
+  <div class="opts">
+    <a class="opt" id="wa" href="#" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></span>WhatsApp</a>
+    <a class="opt" id="sms" href="#"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Text message</a>
+    <button type="button" class="opt" id="copy"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span id="copy-l">Copy link</span></button>
+    <button type="button" class="opt" id="preview"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="preview-l">See what they’ll see</span></button>
+  </div>
+  <label class="lbl" for="linkbox" style="margin-top:4px">The letter’s link</label>
+  <input id="linkbox" class="linkbox" readonly>
+  <p class="note" id="s-note"></p>
+</section>
+
+<style>
+.openv{min-height:100dvh;background:var(--table);color:#F6EEDF;display:flex;flex-direction:column}
+.openv .in{flex:1;width:100%;max-width:440px;margin:0 auto;padding:44px 20px 28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.openv h1{font-size:38px;color:#F6EEDF;margin-top:8px}
+.openv .brand{color:#E7B9A9}
+.env-btn{margin-top:150px;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+.env-btn:focus-visible{outline-color:#F6EEDF;outline-offset:8px}
+.hint{margin:36px 0 0;min-height:52px;display:flex;align-items:center;color:#D6CDBD}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.btn-light{background:#F6EEDF;color:#23201C;border:0}
+.btn-ghost{background:transparent;color:#F6EEDF;border:1.5px solid rgba(246,238,223,.55)}
+.reading{position:fixed;inset:0;z-index:5;width:100%;max-width:520px;margin:0 auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px;background:var(--table)}
+.reading .sheet,.reading .upimg{flex:1;min-height:0;animation:rise .55s cubic-bezier(.2,.7,.2,1);box-shadow:0 2px 4px rgba(0,0,0,.2),0 24px 48px rgba(0,0,0,.35)}
+.upimg{overflow:auto;background:#FBF7F0;border-radius:4px;padding:12px}
+.upimg img{display:block;width:100%;height:auto}
+@keyframes rise{from{transform:translateY(28px);opacity:0}}
+</style>
+<section id="open" class="openv" hidden aria-labelledby="open-h">
+  <div class="in" id="o-env-view">
+    <p class="brand">Sealed</p>
+    <h1 id="open-h">A letter for you</h1>
+    <p style="margin:8px 0 0;color:#D6CDBD" id="o-from"></p>
+    <button type="button" class="env-btn" id="env-btn" aria-label="Open the envelope"></button>
+    <div class="hint"><span id="o-hint">Tap the envelope to break the seal</span><button type="button" class="btn btn-light" id="unfold" hidden>Unfold the letter</button></div>
+    <button type="button" class="link-btn" id="o-close" style="color:#D6CDBD;margin-top:auto">Back to my letters</button>
+  </div>
+  <div class="reading" id="o-read" hidden>
+    <div id="o-sheet" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn btn-ghost" id="putback" style="flex:1">Back in envelope</button>
+      <button type="button" class="btn btn-light" id="reply" style="flex:1">Write back</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.item .meta{flex:1;display:flex;flex-direction:column}
+.item .meta b{font-weight:600}
+.item .meta span{font-size:13px;color:var(--soft)}
+.small-btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.box{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--tint)}
+.box h2{font-size:24px}
+.box input{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+</style>
+<section id="mine" class="wrap" hidden aria-labelledby="mine-h">
+  <button type="button" class="link-btn" id="back-compose" style="align-self:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Write a letter</button>
+  <h1 id="mine-h" style="font-size:36px">My letters</h1>
+  <p class="muted" style="margin:0">Letters you’ve sealed on this device.</p>
+  <ul class="list" id="sent"></ul>
+  <form class="box" id="open-form">
+    <h2>Open a letter</h2>
+    <label class="lbl" for="paste">Paste a letter’s link</label>
+    <input id="paste" type="text" placeholder="Paste the link here" autocomplete="off">
+    <p class="err" id="p-err" role="alert"></p>
+    <button type="submit" class="pill" style="align-self:flex-start">Open it</button>
+  </form>
+  <form class="box" id="site-form">
+    <h2>Your website</h2>
+    <label class="lbl" for="site">Website address, once you have one</label>
+    <input id="site" type="url" placeholder="https://" autocomplete="off">
+    <p class="muted" style="margin:0;font-size:14px">New links will start with this address. Leave it empty while you’re trying things out.</p>
+    <button type="submit" class="pill" style="align-self:flex-start" id="site-save">Save</button>
+  </form>
+</section>
+
+<style>
+/* Envelopes */
+.st-classical{--eb:#E9DCC4;--ep:#F4EBDB;--ef:#E3D3B8;--ee:none;--ew:0;--es:#8C2F2B;--ess:0 2px 4px rgba(60,20,18,.4),inset 0 0 0 4px #A33C37;--ei:#3A332B;--eaf:Caveat,cursive;--eas:30px;--eaw:500;--eat:0;--eac:none;--eab:18px;--elf:italic 500 19px/26px 'Cormorant Garamond',Georgia,serif;--elp:#FBF5E6}
+.st-nouveau{--eb:#C3CEB0;--ep:#E4E9D6;--ef:#CCD7B8;--ee:#B08A3E;--ew:1.5;--es:#B08A3E;--ess:0 2px 4px rgba(60,45,10,.4),inset 0 0 0 3px #C9A55A,inset 0 0 0 5px #A07C33;--ei:#2F4A3A;--eaf:Italiana,'Cormorant Garamond',serif;--eas:26px;--eaw:400;--eat:.04em;--eac:none;--eab:26px;--elf:italic 500 19px/26px 'Cormorant Garamond',Georgia,serif;--elp:#F6F3E4}
+.st-modern{--eb:#E6E6E2;--ep:#FAFAF8;--ef:#F1F1EE;--ee:#1E1E1E;--ew:1;--es:#1E1E1E;--ess:none;--ei:#1E1E1E;--eaf:Inter,sans-serif;--eas:12px;--eaw:500;--eat:.24em;--eac:uppercase;--eab:22px;--elf:500 14px/22px Inter,sans-serif;--elp:#FFFFFF}
+.env{position:relative;width:320px;height:212px;perspective:900px;text-align:left}
+.e-back{position:absolute;inset:0;border-radius:6px;background:var(--eb);box-shadow:0 2px 4px rgba(0,0,0,.18),0 22px 44px rgba(0,0,0,.3)}
+.e-letter{position:absolute;left:18px;right:18px;top:12px;height:186px;padding:16px 18px;border-radius:3px;z-index:1;background:var(--elp);font:var(--elf);color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .7s cubic-bezier(.2,.7,.2,1) .35s}
+.e-front{position:absolute;inset:0;z-index:2;border-radius:6px;overflow:hidden}
+.e-front svg,.e-flap svg{display:block}
+.e-pk{fill:var(--ep)}.e-fl{fill:var(--ef)}
+.e-edge{fill:none;stroke:var(--ee);stroke-width:var(--ew)}
+.e-orn{fill:none;stroke:#B08A3E;stroke-width:1.4;stroke-linecap:round}
+.e-addr{position:absolute;left:0;right:0;bottom:var(--eab);margin:0;text-align:center;font-family:var(--eaf);font-size:var(--eas);font-weight:var(--eaw);letter-spacing:var(--eat);text-transform:var(--eac);line-height:34px;color:var(--ei)}
+.e-flap{position:absolute;left:0;top:0;width:320px;height:130px;z-index:3;transform-origin:top center;transition:transform .6s ease-in-out}
+.e-flap svg{overflow:visible}
+.e-seal{position:absolute;z-index:4;border-radius:50%;background:var(--es);box-shadow:var(--ess);display:flex;align-items:center;justify-content:center;transition:opacity .25s,transform .25s}
+.env.open .e-flap{transform:rotateX(180deg);z-index:0}
+.env.open .e-seal{opacity:0;transform:scale(.6)}
+.env.open .e-letter{transform:translateY(-130px);color:var(--ei)}
+/* Stationery */
+.th-classical{--paper:#FBF5E6;--pink:#2E2A24;--font:'Cormorant Garamond',Georgia,serif;--fs:21px;--disp:'Cormorant Garamond',Georgia,serif;--dfs:24px;--dw:600;--frame:inset 0 0 0 12px #FBF5E6,inset 0 0 0 13px #D8C8AC;--sig:Caveat,cursive;--sigfs:42px;--sigw:500;--dc:#6F6455;--dst:italic;--dsz:17px;--dtr:0;--dcase:none;--pad:36px;--rule:#DCCFB9;--mg:#D9A5A0;--sf:#E8E0EF;--sb:#B9AAD6;--sm:#E3A0AE}
+.th-nouveau{--paper:#F6F3E4;--pink:#2F4A3A;--font:'Cormorant Garamond',Georgia,serif;--fs:21px;--disp:Italiana,'Cormorant Garamond',serif;--dfs:26px;--dw:400;--frame:inset 0 0 0 10px #F6F3E4,inset 0 0 0 11px #B08A3E,inset 0 0 0 14px #F6F3E4,inset 0 0 0 15px #CDB57C;--sig:Caveat,cursive;--sigfs:42px;--sigw:500;--dc:#5C6B4C;--dst:italic;--dsz:17px;--dtr:0;--dcase:none;--pad:40px;--rule:#D6CFAF;--mg:#C9A55A;--sf:#E2E5D2;--sb:#A9B78E;--sm:#C9A55A}
+.th-modern{--paper:#FFFFFF;--pink:#1E1E1E;--font:Inter,sans-serif;--fs:16px;--disp:Inter,sans-serif;--dfs:16px;--dw:600;--frame:none;--sig:Inter,sans-serif;--sigfs:18px;--sigw:600;--dc:#5F5F5A;--dst:normal;--dsz:12px;--dtr:.16em;--dcase:uppercase;--pad:32px;--rule:#E6E6E2;--mg:#E6E6E2;--sf:#EDEDED;--sb:#C4C4C4;--sm:#E5533D}
+.r-plain{--pl:var(--pad);--pr:var(--pad)}
+.r-lined{--pl:64px;--pr:24px;background-image:linear-gradient(to right,transparent 47px,var(--mg) 47px,var(--mg) 48px,transparent 48px),linear-gradient(to bottom,transparent 31px,var(--rule) 31px);background-size:100% 100%,100% 32px}
+.r-french{--pl:80px;--pr:22px;background-image:linear-gradient(to right,transparent 63px,var(--sm) 63px,var(--sm) 64px,transparent 64px),linear-gradient(to bottom,transparent 31px,var(--sb) 31px),linear-gradient(to bottom,transparent 7px,var(--sf) 7px),linear-gradient(to right,transparent 31px,var(--sf) 31px);background-size:100% 100%,100% 32px,100% 8px,32px 100%}
+.sheet{overflow-y:auto;scrollbar-width:thin;border-radius:4px;padding:32px var(--pr) 32px var(--pl);background-color:var(--paper);background-attachment:local;box-shadow:var(--frame);font-family:var(--font);font-size:var(--fs);line-height:32px;color:var(--pink);text-align:left}
+.sheet p{margin:0 0 32px;white-space:pre-line}
+.sheet .sdate{display:block;margin:0 0 32px}
+.sheet .sig{margin:0;font-family:var(--sig);font-size:var(--sigfs);font-weight:var(--sigw);line-height:64px}
+.shead{flex:none;display:flex;align-items:flex-end;justify-content:flex-end;height:48px;padding:0 26px 6px}
+.sheet .shead{height:auto;padding:0;display:block}
+.sdate{font-size:var(--dsz);font-style:var(--dst);letter-spacing:var(--dtr);text-transform:var(--dcase);color:var(--dc)}
+.orn,.bar{display:none}
+.th-nouveau .orn{display:block;margin:0 auto}
+.th-nouveau .shead{justify-content:center;align-items:center;padding:12px 0 0}
+.sheetbox.th-nouveau .sdate{display:none}
+.sheet.th-nouveau .shead{height:64px}
+.th-modern .bar{display:block;width:24px;height:2px;background:#1E1E1E}
+.th-modern .shead{justify-content:space-between;align-items:center;padding:0 24px;flex-direction:row-reverse}
+.sheet.th-modern .shead{height:32px;display:block}
+.sheet.th-modern .sdate{display:block}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="orn" fill="none" stroke="#B08A3E" stroke-width="1.4" stroke-linecap="round"><path d="M4 30 C40 30 60 8 92 16 C102 19 104 28 96 30 C90 31 88 24 94 22"/><path d="M216 30 C180 30 160 8 128 16 C118 19 116 28 124 30 C130 31 132 24 126 22"/><path d="M110 34 V14"/><path d="M110 14 c-2-4-1-8 0-10 1 2 2 6 0 10z" fill="#B08A3E"/><path d="M110 22 c-4-1-7-4-7.5-8 3.5.6 6 3 7.5 8z"/><path d="M110 22 c4-1 7-4 7.5-8-3.5.6-6 3-7.5 8z"/></g></defs></svg>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('sealed.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('sealed.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const STYLES = [['nouveau', 'Art Nouveau'], ['classical', 'Classical'], ['modern', 'Minimalist']];
+const PAPERS = [['plain', 'Plain'], ['lined', 'Lined'], ['french', 'French ruled']];
+const ENV = {
+  classical: { pocket: 'M0 0 L160 120 L320 0 V212 H0 Z', pe: '', orn: '', flap: 'M0 0 H320 L160 112 Z', fe: '', sx: 134, sy: 86, ss: 52 },
+  nouveau: { pocket: 'M0 0 C46 26 118 64 160 124 C202 64 274 26 320 0 V212 H0 Z', pe: 'M0 0 C46 26 118 64 160 124 C202 64 274 26 320 0',
+    orn: 'M14 200 C12 176 28 162 44 168 C56 173 52 188 41 185 M306 200 C308 176 292 162 276 168 C264 173 268 188 279 185 M112 194 C130 186 146 186 160 194 C174 186 190 186 208 194',
+    flap: 'M0 0 H320 C298 36 214 66 160 122 C106 66 22 36 0 0 Z', fe: 'M0 0 C22 36 106 66 160 122 C214 66 298 36 320 0', sx: 135, sy: 97, ss: 50 },
+  modern: { pocket: 'M0 0 L160 100 L320 0 V212 H0 Z', pe: 'M0 0 L160 100 L320 0', orn: '', flap: 'M0 0 H320 L160 96 Z', fe: 'M0 0 L160 96 L320 0', sx: 152, sy: 88, ss: 16 }
+};
+const EMB = {
+  classical: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#E7B9A9" aria-hidden="true"><path d="M12 2c.6 4.6 2.6 7 8 10-5.4 3-7.4 5.4-8 10-.6-4.6-2.6-7-8-10 5.4-3 7.4-5.4 8-10z"/></svg>',
+  nouveau: '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#FBF3DC" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M14 23V11"/><path d="M14 11c-1.5-3.5-.5-6 0-7 .5 1 1.5 3.5 0 7z" fill="#FBF3DC"/><path d="M14 15c-3-1-5-3.5-5.5-6.5 2.5.5 4.5 2.5 5.5 6.5z"/><path d="M14 15c3-1 5-3.5 5.5-6.5-2.5.5-4.5 2.5-5.5 6.5z"/><path d="M9 23c1.5-2 3.2-2.4 5-2.4s3.5.4 5 2.4"/></svg>',
+  modern: ''
+};
+const SAMPLE = { to: 'Rose', from: 'Sam', body: 'Dear Rose,\n\nI wanted to send you something you could open, rather than another quick message that disappears up the screen.\n\nThank you for Saturday. The walk along the river, the terrible coffee from the kiosk, the way you laughed at the swans: I’ve been smiling about it all week.\n\nLet’s not leave it so long next time. I’ll bring the flask.\n\nWith love,' };
+
+let S = { view: 'compose', mode: 'write', style: 'classical', ruling: 'french', to: '', from: store.get('from', ''), body: '', upName: '', letter: null, code: '', link: '', back: 'compose' };
+let upData = null;
+
+const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/* ---------- Packing a letter into a link ---------- */
+function b64u(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(str) { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+async function pack(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if ('CompressionStream' in window) {
+    try { const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z' + b64u(new Uint8Array(buf)); } catch (e) {}
+  }
+  return 'p' + b64u(bytes);
+}
+async function unpack(code) {
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  let out = bytes;
+  if (kind === 'z') out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  else if (kind !== 'p') throw new Error('bad');
+  const l = JSON.parse(new TextDecoder().decode(out));
+  if (!ENV[l.s]) l.s = 'classical';
+  if (!['plain', 'lined', 'french'].includes(l.r)) l.r = 'plain';
+  return l;
+}
+function codeFrom(text) { const m = String(text).trim().match(/#L([zp][A-Za-z0-9_-]+)/); if (m) return m[1]; const t = String(text).trim(); return /^[zp][A-Za-z0-9_-]{8,}$/.test(t) ? t : ''; }
+function baseUrl() { const site = store.get('site', ''); if (site) return site.replace(/#.*$/, ''); return location.href.replace(/#.*$/, ''); }
+const insideClaude = () => !/^https?:$/.test(location.protocol) || /claude|anthropic/i.test(location.hostname) || window.self !== window.top;
+
+/* ---------- Drawing ---------- */
+function envHTML(l, open) {
+  const e = ENV[l.s];
+  return `<div class="env st-${l.s}${open ? ' open' : ''}">
+<div class="e-back"></div>
+<div class="e-letter">Dear ${esc(l.t)},</div>
+<div class="e-front"><svg width="320" height="212" viewBox="0 0 320 212" aria-hidden="true"><path class="e-pk" d="${e.pocket}"/>${e.pe ? `<path class="e-edge" d="${e.pe}"/>` : ''}${e.orn ? `<path class="e-orn" d="${e.orn}"/>` : ''}</svg><p class="e-addr">To ${esc(l.t)}</p></div>
+<div class="e-flap"><svg width="320" height="130" viewBox="0 0 320 130" aria-hidden="true"><path class="e-fl" d="${e.flap}"/>${e.fe ? `<path class="e-edge" d="${e.fe}"/>` : ''}</svg></div>
+<div class="e-seal" style="left:${e.sx}px;top:${e.sy}px;width:${e.ss}px;height:${e.ss}px">${EMB[l.s]}</div></div>`;
+}
+function sheetHTML(l) {
+  const paras = String(l.b || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  return `<article class="sheet th-${l.s} r-${l.r}" aria-label="Letter${l.f ? ' from ' + esc(l.f) : ''}">
+<div class="shead"><svg class="orn" width="220" height="40" viewBox="0 0 220 40" aria-hidden="true"><use href="#orn"/></svg><span class="bar"></span></div>
+<span class="sdate">${esc(l.d || '')}</span>
+${paras.map(p => `<p>${esc(p)}</p>`).join('')}
+${l.f ? `<p class="sig">${esc(l.f)}</p>` : ''}
+</article>`;
+}
+
+function show(view) {
+  S.view = view;
+  for (const id of ['compose', 'sealed', 'open', 'mine']) $('#' + id).hidden = id !== view;
+  document.querySelector('meta[name=theme-color]').content = view === 'open' ? '#2D3A33' : '#F6F1E9';
+  window.scrollTo(0, 0);
+}
+
+function renderCompose() {
+  $('#m-write').setAttribute('aria-pressed', S.mode === 'write');
+  $('#m-upload').setAttribute('aria-pressed', S.mode === 'upload');
+  $('#write-area').hidden = S.mode !== 'write';
+  $('#upload-area').hidden = S.mode !== 'upload';
+  $('#styles').innerHTML = STYLES.map(([id, label]) => `<button type="button" class="chip" data-style="${id}" aria-pressed="${S.style === id}"><span class="mini st-${id}"></span>${label}</button>`).join('');
+  $('#papers').innerHTML = PAPERS.map(([id, label]) => `<button type="button" class="chip" data-paper="${id}" aria-pressed="${S.ruling === id}"><span class="thumb t-${id}"></span>${label}</button>`).join('');
+  $('#sheetbox').className = 'sheetbox th-' + S.style;
+  $('#body').className = 'ta r-' + S.ruling;
+  $('#cdate').textContent = today();
+  const name = $('#to').value.trim();
+  $('#body').placeholder = name ? `Dear ${name},` : 'Dear …';
+  if (upData) { $('#up-prev').src = upData; $('#up-prev').hidden = false; $('#up-note').textContent = 'Ready to seal: ' + S.upName + '. Choose another file to change it.'; }
+}
+
+/* ---------- Uploads ---------- */
+function shrink(img) {
+  const max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas'); c.width = Math.round((img.naturalWidth || img.width) * k); c.height = Math.round((img.naturalHeight || img.height) * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function pdfToImage(file) {
+  const V = '3.11.174';
+  if (!window.pdfjsLib) await loadScript(`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${V}/pdf.min.js`);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${V}/pdf.worker.min.js`;
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const page = await pdf.getPage(1); const vp = page.getViewport({ scale: 2 });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  return shrink(c);
+}
+async function onFile(e) {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  $('#c-err').textContent = ''; $('#up-note').textContent = 'Reading ' + f.name + '…';
+  try {
+    if (f.type === 'application/pdf') upData = await pdfToImage(f);
+    else {
+      const url = URL.createObjectURL(f);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      upData = shrink(img); URL.revokeObjectURL(url);
+    }
+    S.upName = f.name; renderCompose();
+  } catch (err) {
+    upData = null; $('#up-prev').hidden = true;
+    $('#up-note').textContent = 'That file couldn’t be read here. Try a photo or a screenshot of the letter instead.';
+  }
+}
+
+/* ---------- Sealing and sharing ---------- */
+async function seal() {
+  const t = $('#to').value.trim(), f = $('#from').value.trim(), b = $('#body').value;
+  const err = $('#c-err');
+  if (!t) { err.textContent = 'Add who the letter is to.'; $('#to').focus(); return; }
+  if (S.mode === 'write' && !b.trim()) { err.textContent = 'Write something in your letter first.'; $('#body').focus(); return; }
+  if (S.mode === 'upload' && !upData) { err.textContent = 'Choose a file to put in the envelope.'; return; }
+  err.textContent = '';
+  if (f) store.set('from', f);
+  const l = { v: 1, s: S.style, r: S.ruling, t, f, d: today() };
+  if (S.mode === 'write') l.b = b;
+  else {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (!store.set('u.' + id, upData)) { err.textContent = 'This device has no room left to keep that picture. Try a smaller photo.'; return; }
+    l.u = id;
+  }
+  S.letter = l; S.code = await pack(l); S.link = baseUrl() + '#L' + S.code;
+  const sent = store.get('sent', []).filter(x => x.code !== S.code);
+  sent.unshift({ code: S.code, t, s: l.s, d: l.d, up: !!l.u });
+  store.set('sent', sent.slice(0, 60));
+  renderSealed(); show('sealed');
+}
+function renderSealed() {
+  const l = S.letter; if (!l) return;
+  $('#s-env').innerHTML = envHTML(l, false);
+  const msg = `I’ve written you a letter${l.f ? ' – ' + l.f : ''}. Tap to open it: ${S.link}`;
+  $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('#sms').href = 'sms:?&body=' + encodeURIComponent(msg);
+  $('#linkbox').value = S.link;
+  $('#copy-l').textContent = 'Copy link';
+  $('#preview-l').textContent = `See what ${l.t} will see`;
+  const notes = [];
+  if (insideClaude() && !store.get('site', '')) notes.push('You’re trying this inside Claude, so this link only opens here for now. Use “See what they’ll see” to test it. Once the app is on your own website, links work for anyone.');
+  if (l.u) notes.push('Uploaded letters are kept on this device only, so the link opens on this device. Sending photos to other people needs online storage, which comes when it’s on a website.');
+  if (!notes.length) notes.push('The whole letter travels inside the link, so nothing is stored online. Anyone with the link can read it.');
+  $('#s-note').textContent = notes.join(' ');
+}
+
+/* ---------- Opening ---------- */
+function openLetter(l, code, back) {
+  S.letter = l; S.code = code || S.code; S.back = back || 'mine';
+  $('#o-from').textContent = (l.f ? 'From ' + l.f : 'Sealed') + (l.d ? ' · ' + l.d : '');
+  $('#env-btn').innerHTML = envHTML(l, false);
+  $('#env-btn').setAttribute('aria-label', 'Open the envelope');
+  $('#o-hint').hidden = false; $('#unfold').hidden = true;
+  $('#o-env-view').hidden = false; $('#o-read').hidden = true;
+  $('#o-close').textContent = S.back === 'sealed' ? 'Back to sending' : 'Back to my letters';
+  show('open');
+}
+function tapEnvelope() {
+  const env = $('#env-btn .env');
+  if (!env.classList.contains('open')) {
+    env.classList.add('open');
+    $('#env-btn').setAttribute('aria-label', 'Unfold the letter');
+    $('#o-hint').hidden = true; $('#unfold').hidden = false;
+  } else unfold();
+}
+function unfold() {
+  const l = S.letter;
+  if (l.u) {
+    const data = store.get('u.' + l.u, null);
+    $('#o-sheet').innerHTML = data ? `<div class="upimg"><img src="${esc(data)}" alt="Handwritten letter${l.f ? ' from ' + esc(l.f) : ''}"></div>` : `<div class="upimg" style="display:flex;align-items:center;justify-content:center;color:#5E574D;padding:24px">This letter is a photo kept on the sender’s device, so it can’t be opened here yet.</div>`;
+  } else $('#o-sheet').innerHTML = sheetHTML(l);
+  $('#o-env-view').hidden = true; $('#o-read').hidden = false;
+  $('#putback').focus();
+}
+async function openFromHash() {
+  const code = codeFrom(location.hash); if (!code) return false;
+  try { openLetter(await unpack(code), code, 'compose'); return true; } catch (e) { return false; }
+}
+
+/* ---------- My letters ---------- */
+function renderMine() {
+  const sent = store.get('sent', []);
+  $('#sent').innerHTML = sent.length ? sent.map((x, i) => `<li class="item"><span class="mini st-${esc(x.s)}"></span><span class="meta"><b>To ${esc(x.t)}</b><span>${esc(x.d)}${x.up ? ' · uploaded' : ''}</span></span><button type="button" class="small-btn" data-open="${i}">Open</button></li>`).join('') : '<li class="muted">Nothing sealed yet.</li>';
+  $('#site').value = store.get('site', '');
+}
+
+/* ---------- Events ---------- */
+$('#m-write').addEventListener('click', () => { S.mode = 'write'; renderCompose(); });
+$('#m-upload').addEventListener('click', () => { S.mode = 'upload'; renderCompose(); });
+$('#styles').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (b) { S.style = b.dataset.style; renderCompose(); } });
+$('#papers').addEventListener('click', e => { const b = e.target.closest('[data-paper]'); if (b) { S.ruling = b.dataset.paper; renderCompose(); } });
+$('#to').addEventListener('input', () => { S.to = $('#to').value; renderCompose(); });
+$('#from').addEventListener('input', () => { S.from = $('#from').value; });
+$('#body').addEventListener('input', () => { S.body = $('#body').value; });
+$('#sample').addEventListener('click', () => { $('#to').value = S.to = SAMPLE.to; if (!$('#from').value) $('#from').value = S.from = SAMPLE.from; $('#body').value = S.body = SAMPLE.body; renderCompose(); });
+$('#file').addEventListener('change', onFile);
+$('#seal').addEventListener('click', seal);
+$('#back-edit').addEventListener('click', () => show('compose'));
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(S.link); $('#copy-l').textContent = 'Link copied'; }
+  catch (e) { $('#linkbox').focus(); $('#linkbox').select(); $('#copy-l').textContent = 'Link selected: copy it from the box below'; }
+});
+$('#preview').addEventListener('click', () => openLetter(S.letter, S.code, 'sealed'));
+$('#env-btn').addEventListener('click', tapEnvelope);
+$('#unfold').addEventListener('click', unfold);
+$('#putback').addEventListener('click', () => openLetter(S.letter, S.code, S.back));
+$('#reply').addEventListener('click', () => {
+  const l = S.letter; $('#to').value = S.to = l.f || ''; $('#from').value = S.from = l.t || ''; $('#body').value = S.body = '';
+  S.style = l.s; S.mode = 'write'; renderCompose(); show('compose'); $('#body').focus();
+});
+$('#o-close').addEventListener('click', () => { if (S.back === 'sealed') show('sealed'); else { renderMine(); show('mine'); } });
+$('#to-list').addEventListener('click', () => { renderMine(); show('mine'); });
+$('#back-compose').addEventListener('click', () => show('compose'));
+$('#sent').addEventListener('click', async e => {
+  const b = e.target.closest('[data-open]'); if (!b) return;
+  const x = store.get('sent', [])[+b.dataset.open]; if (!x) return;
+  try { openLetter(await unpack(x.code), x.code, 'mine'); } catch (err) {}
+});
+$('#open-form').addEventListener('submit', async e => {
+  e.preventDefault(); const code = codeFrom($('#paste').value);
+  $('#p-err').textContent = '';
+  if (!code) { $('#p-err').textContent = 'That doesn’t look like a letter link.'; return; }
+  try { openLetter(await unpack(code), code, 'mine'); $('#paste').value = ''; } catch (err) { $('#p-err').textContent = 'That link seems to be cut short or changed.'; }
+});
+$('#site-form').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('#site').value.trim();
+  if (v && !/^https?:\/\//i.test(v)) { $('#site-save').textContent = 'Start with https://'; return; }
+  store.set('site', v); $('#site-save').textContent = 'Saved';
+  setTimeout(() => { $('#site-save').textContent = 'Save'; }, 1600);
+});
+addEventListener('hashchange', openFromHash);
+
+/* ---------- Start, keeping work through page updates ---------- */
+async function start(d) {
+  if (d && d.S) { S = Object.assign(S, d.S); }
+  $('#to').value = S.to || ''; $('#from').value = S.from || ''; $('#body').value = S.body || '';
+  renderCompose();
+  if (await openFromHash()) return;
+  if (S.view === 'sealed' && S.letter) { renderSealed(); show('sealed'); }
+  else if (S.view === 'open' && S.letter) openLetter(S.letter, S.code, S.back);
+  else if (S.view === 'mine') { renderMine(); show('mine'); }
+  else show('compose');
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
