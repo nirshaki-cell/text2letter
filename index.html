@@ -213,7 +213,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <style>
 /* Envelopes */
 .st-classical{--eb:#E9DCC4;--ep:#F4EBDB;--ef:#E3D3B8;--ee:none;--ew:0;--es:#8C2F2B;--ess:0 2px 4px rgba(60,20,18,.4),inset 0 0 0 4px #A33C37;--ei:#3A332B;--eaf:Caveat,cursive;--eas:30px;--eaw:500;--eat:0;--eac:none;--eab:18px;--elf:italic 500 19px/26px 'Cormorant Garamond',Georgia,serif;--elp:#FBF5E6}
-.st-nouveau{--eb:#C3CEB0;--ep:#E4E9D6;--ef:#CCD7B8;--ee:#B08A3E;--ew:1.5;--es:#B08A3E;--ess:0 2px 4px rgba(60,45,10,.4),inset 0 0 0 3px #C9A55A,inset 0 0 0 5px #A07C33;--ei:#2F4A3A;--eaf:Italiana,'Cormorant Garamond',serif;--eas:26px;--eaw:400;--eat:.04em;--eac:none;--eab:26px;--elf:italic 500 19px/26px 'Cormorant Garamond',Georgia,serif;--elp:#F6F3E4}
+.st-nouveau{--eb:#C3CEB0;--ep:#E4E9D6;--ef:#CCD7B8;--ee:#B08A3E;--ew:1.5;--es:radial-gradient(circle at 38% 32%,#D7B467,#B08A3E 55%,#8E6C2C);--ess:0 2px 5px rgba(60,45,10,.45),inset 0 0 0 3px #C9A55A,inset 0 0 0 4px #8E6C2C,inset 0 0 0 7px rgba(255,240,200,.18);--ei:#2F4A3A;--eaf:Italiana,'Cormorant Garamond',serif;--eas:26px;--eaw:400;--eat:.04em;--eac:none;--eab:26px;--elf:italic 500 19px/26px 'Cormorant Garamond',Georgia,serif;--elp:#F6F3E4}
 .st-modern{--eb:#E6E6E2;--ep:#FAFAF8;--ef:#F1F1EE;--ee:#1E1E1E;--ew:1;--es:#1E1E1E;--ess:none;--ei:#1E1E1E;--eaf:Inter,sans-serif;--eas:12px;--eaw:500;--eat:.24em;--eac:uppercase;--eab:22px;--elf:500 14px/22px Inter,sans-serif;--elp:#FFFFFF}
 .env{position:relative;width:320px;height:212px;perspective:900px;text-align:left}
 .e-back{position:absolute;inset:0;border-radius:6px;background:var(--eb);box-shadow:0 2px 4px rgba(0,0,0,.18),0 22px 44px rgba(0,0,0,.3)}
@@ -249,6 +249,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 .th-nouveau .shead{justify-content:center;align-items:center;padding:12px 0 0}
 .sheetbox.th-nouveau .sdate{display:none}
 .sheet.th-nouveau .shead{height:64px}
+.nvf{position:relative}
+.nvf::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg transform=''%3E%3Crect x='8' y='8' width='34' height='34' fill='%23F6F3E4'/%3E%0A%3Cg fill='none' stroke='%23B08A3E' stroke-width='1' stroke-linecap='round'%3E%0A%3Cpath d='M10.5 42 V34.5 A24 24 0 0 0 34.5 10.5 H42'/%3E%0A%3Cpath d='M14.5 42 V38.5 A24 24 0 0 0 38.5 14.5 H42' stroke='%23CDB57C'/%3E%0A%3Cpath d='M42 21 C56 20 62 29 75 27 C86 25 88 16 81 14.5 C75 13.5 73.5 21 79.5 22'/%3E%0A%3Cpath d='M21 42 C20 56 29 62 27 75 C25 86 16 88 14.5 81 C13.5 75 21 73.5 22 79.5'/%3E%0A%3Cpath d='M28 28 L37 37'/%3E%0A%3Cpath d='M37 37 C45 33 52 34 58 39 M37 37 C33 45 34 52 39 58'/%3E%0A%3C/g%3E%0A%3Cpath d='M37 37 C40 36.5 46 39 48 48 C39 46 36.5 40 37 37Z' fill='%23B08A3E'/%3E%0A%3Cpath d='M45 33 C50 29 57 30 61 34 C56 36 50 36 45 33Z M33 45 C29 50 30 57 34 61 C36 56 36 50 33 45Z' fill='%238FA274' opacity='.75'/%3E%0A%3Ccircle cx='17.5' cy='17.5' r='2.2' fill='%23B08A3E'/%3E%3Ccircle cx='64' cy='35' r='1.3' fill='%23B08A3E'/%3E%3Ccircle cx='35' cy='64' r='1.3' fill='%23B08A3E'/%3E%3C/g%3E%3C/svg%3E") left top/96px 96px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg transform='translate%2896 0%29 scale%28-1 1%29'%3E%3Crect x='8' y='8' width='34' height='34' fill='%23F6F3E4'/%3E%0A%3Cg fill='none' stroke='%23B08A3E' stroke-width='1' stroke-linecap='round'%3E%0A%3Cpath d='M10.5 42 V34.5 A24 24 0 0 0 34.5 10.5 H42'/%3E%0A%3Cpath d='M14.5 42 V38.5 A24 24 0 0 0 38.5 14.5 H42' stroke='%23CDB57C'/%3E%0A%3Cpath d='M42 21 C56 20 62 29 75 27 C86 25 88 16 81 14.5 C75 13.5 73.5 21 79.5 22'/%3E%0A%3Cpath d='M21 42 C20 56 29 62 27 75 C25 86 16 88 14.5 81 C13.5 75 21 73.5 22 79.5'/%3E%0A%3Cpath d='M28 28 L37 37'/%3E%0A%3Cpath d='M37 37 C45 33 52 34 58 39 M37 37 C33 45 34 52 39 58'/%3E%0A%3C/g%3E%0A%3Cpath d='M37 37 C40 36.5 46 39 48 48 C39 46 36.5 40 37 37Z' fill='%23B08A3E'/%3E%0A%3Cpath d='M45 33 C50 29 57 30 61 34 C56 36 50 36 45 33Z M33 45 C29 50 30 57 34 61 C36 56 36 50 33 45Z' fill='%238FA274' opacity='.75'/%3E%0A%3Ccircle cx='17.5' cy='17.5' r='2.2' fill='%23B08A3E'/%3E%3Ccircle cx='64' cy='35' r='1.3' fill='%23B08A3E'/%3E%3Ccircle cx='35' cy='64' r='1.3' fill='%23B08A3E'/%3E%3C/g%3E%3C/svg%3E") right top/96px 96px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg transform='translate%280 96%29 scale%281 -1%29'%3E%3Crect x='8' y='8' width='34' height='34' fill='%23F6F3E4'/%3E%0A%3Cg fill='none' stroke='%23B08A3E' stroke-width='1' stroke-linecap='round'%3E%0A%3Cpath d='M10.5 42 V34.5 A24 24 0 0 0 34.5 10.5 H42'/%3E%0A%3Cpath d='M14.5 42 V38.5 A24 24 0 0 0 38.5 14.5 H42' stroke='%23CDB57C'/%3E%0A%3Cpath d='M42 21 C56 20 62 29 75 27 C86 25 88 16 81 14.5 C75 13.5 73.5 21 79.5 22'/%3E%0A%3Cpath d='M21 42 C20 56 29 62 27 75 C25 86 16 88 14.5 81 C13.5 75 21 73.5 22 79.5'/%3E%0A%3Cpath d='M28 28 L37 37'/%3E%0A%3Cpath d='M37 37 C45 33 52 34 58 39 M37 37 C33 45 34 52 39 58'/%3E%0A%3C/g%3E%0A%3Cpath d='M37 37 C40 36.5 46 39 48 48 C39 46 36.5 40 37 37Z' fill='%23B08A3E'/%3E%0A%3Cpath d='M45 33 C50 29 57 30 61 34 C56 36 50 36 45 33Z M33 45 C29 50 30 57 34 61 C36 56 36 50 33 45Z' fill='%238FA274' opacity='.75'/%3E%0A%3Ccircle cx='17.5' cy='17.5' r='2.2' fill='%23B08A3E'/%3E%3Ccircle cx='64' cy='35' r='1.3' fill='%23B08A3E'/%3E%3Ccircle cx='35' cy='64' r='1.3' fill='%23B08A3E'/%3E%3C/g%3E%3C/svg%3E") left bottom/96px 96px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg transform='translate%2896 96%29 scale%28-1 -1%29'%3E%3Crect x='8' y='8' width='34' height='34' fill='%23F6F3E4'/%3E%0A%3Cg fill='none' stroke='%23B08A3E' stroke-width='1' stroke-linecap='round'%3E%0A%3Cpath d='M10.5 42 V34.5 A24 24 0 0 0 34.5 10.5 H42'/%3E%0A%3Cpath d='M14.5 42 V38.5 A24 24 0 0 0 38.5 14.5 H42' stroke='%23CDB57C'/%3E%0A%3Cpath d='M42 21 C56 20 62 29 75 27 C86 25 88 16 81 14.5 C75 13.5 73.5 21 79.5 22'/%3E%0A%3Cpath d='M21 42 C20 56 29 62 27 75 C25 86 16 88 14.5 81 C13.5 75 21 73.5 22 79.5'/%3E%0A%3Cpath d='M28 28 L37 37'/%3E%0A%3Cpath d='M37 37 C45 33 52 34 58 39 M37 37 C33 45 34 52 39 58'/%3E%0A%3C/g%3E%0A%3Cpath d='M37 37 C40 36.5 46 39 48 48 C39 46 36.5 40 37 37Z' fill='%23B08A3E'/%3E%0A%3Cpath d='M45 33 C50 29 57 30 61 34 C56 36 50 36 45 33Z M33 45 C29 50 30 57 34 61 C36 56 36 50 33 45Z' fill='%238FA274' opacity='.75'/%3E%0A%3Ccircle cx='17.5' cy='17.5' r='2.2' fill='%23B08A3E'/%3E%3Ccircle cx='64' cy='35' r='1.3' fill='%23B08A3E'/%3E%3Ccircle cx='35' cy='64' r='1.3' fill='%23B08A3E'/%3E%3C/g%3E%3C/svg%3E") right bottom/96px 96px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cg transform=''%3E%3Cg fill='none' stroke='%23B08A3E' stroke-width='1.1' stroke-linecap='round'%3E%0A%3Cpath d='M6 14 C30 14 44 4 64 8 C72 10 73 17 67 18 C62 19 61 13 66 12'/%3E%0A%3Cpath d='M154 14 C130 14 116 4 96 8 C88 10 87 17 93 18 C98 19 99 13 94 12'/%3E%0A%3Cpath d='M80 22 V8'/%3E%3C/g%3E%0A%3Cpath d='M80 8 C78.5 5 79 2 80 0.5 C81 2 81.5 5 80 8Z' fill='%23B08A3E'/%3E%0A%3Cpath d='M80 15 C77 14 75 11.5 74.5 9 C77 9.5 79 12 80 15Z M80 15 C83 14 85 11.5 85.5 9 C83 9.5 81 12 80 15Z' fill='%238FA274' opacity='.8'/%3E%3C/g%3E%3C/svg%3E") center bottom 18px/160px 24px no-repeat}
+.reading .nvf::before{animation:rise .55s cubic-bezier(.2,.7,.2,1)}
+.th-nouveau.r-plain{--pl:56px;--pr:56px}
+.sheet.th-nouveau.r-plain{padding-bottom:64px}
 .th-modern .bar{display:block;width:24px;height:2px;background:#1E1E1E}
 .th-modern .shead{justify-content:space-between;align-items:center;padding:0 24px;flex-direction:row-reverse}
 .sheet.th-modern .shead{height:32px;display:block}
@@ -270,8 +275,33 @@ const PAPERS = [['plain', 'Plain'], ['lined', 'Lined'], ['french', 'French ruled
 const ENV = {
   classical: { pocket: 'M0 0 L160 120 L320 0 V212 H0 Z', pe: '', orn: '', flap: 'M0 0 H320 L160 112 Z', fe: '', sx: 134, sy: 86, ss: 52 },
   nouveau: { pocket: 'M0 0 C46 26 118 64 160 124 C202 64 274 26 320 0 V212 H0 Z', pe: 'M0 0 C46 26 118 64 160 124 C202 64 274 26 320 0',
-    orn: 'M14 200 C12 176 28 162 44 168 C56 173 52 188 41 185 M306 200 C308 176 292 162 276 168 C264 173 268 188 279 185 M112 194 C130 186 146 186 160 194 C174 186 190 186 208 194',
-    flap: 'M0 0 H320 C298 36 214 66 160 122 C106 66 22 36 0 0 Z', fe: 'M0 0 C22 36 106 66 160 122 C214 66 298 36 320 0', sx: 135, sy: 97, ss: 50 },
+    orn: '', flap: 'M0 0 H320 C298 36 214 66 160 122 C106 66 22 36 0 0 Z', fe: 'M0 0 C22 36 106 66 160 122 C214 66 298 36 320 0', sx: 135, sy: 97, ss: 50,
+    deco: `<g fill="none" stroke="#B08A3E" stroke-linecap="round">
+<path d="M0 9 C46 35 116 72 160 134 C204 72 274 35 320 9" stroke-width=".8" opacity=".8"/>
+<path d="M9 26 V203 H311 V26" stroke-width="1"/><path d="M13 30 V199 H307 V30" stroke-width=".6" stroke="#CDB57C"/>
+<path d="M13 168 C30 170 38 180 36 190 C34 198 26 198 25 192 C24 187 30 185 32 189" stroke-width="1.3"/>
+<path d="M307 168 C290 170 282 180 284 190 C286 198 294 198 295 192 C296 187 290 185 288 189" stroke-width="1.3"/>
+<path d="M44 199 C42 186 50 176 62 176 C72 176 74 186 66 188 C60 189 60 182 64 182" stroke-width="1.3"/>
+<path d="M276 199 C278 186 270 176 258 176 C248 176 246 186 254 188 C260 189 260 182 256 182" stroke-width="1.3"/>
+<path d="M13 150 C22 136 20 118 13 104 M307 150 C298 136 300 118 307 104" stroke-width="1"/>
+<path d="M100 199 C120 192 140 192 160 199 C180 192 200 192 220 199" stroke-width="1.1"/>
+<path d="M160 199 V184" stroke-width="1"/></g>
+<g fill="#B08A3E"><path d="M160 184 C158.5 180.5 159 177 160 175 C161 177 161.5 180.5 160 184Z"/>
+<circle cx="13" cy="168" r="2"/><circle cx="307" cy="168" r="2"/><circle cx="96" cy="199" r="1.5"/><circle cx="224" cy="199" r="1.5"/><circle cx="160" cy="134" r="1.8"/></g>
+<g fill="#8FA274" opacity=".7"><path d="M13 104 C7 112 7 120 13 126 C17 118 17 110 13 104Z M307 104 C313 112 313 120 307 126 C303 118 303 110 307 104Z"/>
+<path d="M160 192 C155 191 152 188 151 184 C155 185 158 188 160 192Z M160 192 C165 191 168 188 169 184 C165 185 162 188 160 192Z"/>
+<path d="M36 174 C40 168 47 167 52 170 C47 174 41 175 36 174Z M284 174 C280 168 273 167 268 170 C273 174 279 175 284 174Z"/></g>`,
+    fdeco: `<g fill="none" stroke="#B08A3E" stroke-linecap="round">
+<path d="M14 0 C36 30 112 58 160 108 C208 58 284 30 306 0" stroke-width=".8" opacity=".85"/>
+<path d="M160 92 C146 80 126 76 110 64 C98 55 101 43 110 45 C117 47 115 56 108 54" stroke-width="1.2"/>
+<path d="M160 92 C174 80 194 76 210 64 C222 55 219 43 210 45 C203 47 205 56 212 54" stroke-width="1.2"/>
+<path d="M160 92 V40" stroke-width="1"/>
+<path d="M160 60 C150 56 144 48 143 40 M160 60 C170 56 176 48 177 40" stroke-width="1"/>
+<path d="M60 14 C80 22 100 22 118 16 M260 14 C240 22 220 22 202 16" stroke-width=".9"/></g>
+<g fill="#B08A3E"><path d="M160 40 C156 33 157 26 160 20 C163 26 164 33 160 40Z"/>
+<circle cx="56" cy="12" r="1.6"/><circle cx="264" cy="12" r="1.6"/><circle cx="122" cy="15" r="1.2"/><circle cx="198" cy="15" r="1.2"/></g>
+<g fill="#8FA274" opacity=".75"><path d="M143 40 C140 34 141 28 145 24 C148 30 147 36 143 40Z M177 40 C180 34 179 28 175 24 C172 30 173 36 177 40Z"/>
+<path d="M160 74 C154 72 150 68 149 63 C154 64 158 68 160 74Z M160 74 C166 72 170 68 171 63 C166 64 162 68 160 74Z"/></g>` },
   modern: { pocket: 'M0 0 L160 100 L320 0 V212 H0 Z', pe: 'M0 0 L160 100 L320 0', orn: '', flap: 'M0 0 H320 L160 96 Z', fe: 'M0 0 L160 96 L320 0', sx: 152, sy: 88, ss: 16 }
 };
 const EMB = {
@@ -374,8 +404,8 @@ function envHTML(l, open) {
   return `<div class="env st-${l.s}${open ? ' open' : ''}">
 <div class="e-back"></div>
 <div class="e-letter">Dear ${esc(l.t)},</div>
-<div class="e-front"><svg width="320" height="212" viewBox="0 0 320 212" aria-hidden="true"><path class="e-pk" d="${e.pocket}"/>${e.pe ? `<path class="e-edge" d="${e.pe}"/>` : ''}${e.orn ? `<path class="e-orn" d="${e.orn}"/>` : ''}</svg><p class="e-addr">To ${esc(l.t)}</p></div>
-<div class="e-flap"><svg width="320" height="130" viewBox="0 0 320 130" aria-hidden="true"><path class="e-fl" d="${e.flap}"/>${e.fe ? `<path class="e-edge" d="${e.fe}"/>` : ''}</svg></div>
+<div class="e-front"><svg width="320" height="212" viewBox="0 0 320 212" aria-hidden="true"><path class="e-pk" d="${e.pocket}"/>${e.pe ? `<path class="e-edge" d="${e.pe}"/>` : ''}${e.orn ? `<path class="e-orn" d="${e.orn}"/>` : ''}${e.deco || ''}</svg><p class="e-addr">To ${esc(l.t)}</p></div>
+<div class="e-flap"><svg width="320" height="130" viewBox="0 0 320 130" aria-hidden="true"><path class="e-fl" d="${e.flap}"/>${e.fe ? `<path class="e-edge" d="${e.fe}"/>` : ''}${e.fdeco || ''}</svg></div>
 <div class="e-seal" style="left:${e.sx}px;top:${e.sy}px;width:${e.ss}px;height:${e.ss}px">${EMB[l.s]}</div></div>`;
 }
 function sheetHTML(l) {
@@ -405,7 +435,7 @@ function renderCompose() {
   $('#fontpick').innerHTML = FONTS.map(([id, label, fam, , fw]) => `<button type="button" class="fchip" data-font="${id}" aria-pressed="${S.font === id}"><span class="aa" style="font-family:${(fam || THEME[S.style].font).replace(/"/g, '&quot;')};font-weight:${fam ? fw : 500}">Aa</span>${label}</button>`).join('');
   $('#inkpick').innerHTML = INKS.map(([id, label, c]) => `<button type="button" class="ink${c ? '' : ' def'}" data-ink="${id}" aria-pressed="${S.ink === id}" aria-label="${label}" title="${label}"><span style="--c:${c || 'transparent'}"></span></button>`).join('');
   $('#ink-name').textContent = inkOf(S.ink)[1];
-  $('#sheetbox').className = 'sheetbox th-' + S.style;
+  $('#sheetbox').className = 'sheetbox th-' + S.style + (S.style === 'nouveau' && S.ruling === 'plain' ? ' nvf' : '');
   $('#body').className = 'ta r-' + S.ruling;
   applyType($('#sheetbox'), S.style, S.font, S.ink, false);
   applyType($('#body'), S.style, S.font, S.ink, true);
@@ -513,8 +543,8 @@ function unfold() {
   const l = S.letter;
   if (l.u) {
     const data = store.get('u.' + l.u, null);
-    $('#o-sheet').innerHTML = data ? `<div class="upimg"><img src="${esc(data)}" alt="Handwritten letter${l.f ? ' from ' + esc(l.f) : ''}"></div>` : `<div class="upimg" style="display:flex;align-items:center;justify-content:center;color:#5E574D;padding:24px">This letter is a photo kept on the sender’s device, so it can’t be opened here yet.</div>`;
-  } else { $('#o-sheet').innerHTML = sheetHTML(l); applyType($('#o-sheet .sheet'), l.s, l.fn, l.ic, false); }
+    $('#o-sheet').className = ''; $('#o-sheet').innerHTML = data ? `<div class="upimg"><img src="${esc(data)}" alt="Handwritten letter${l.f ? ' from ' + esc(l.f) : ''}"></div>` : `<div class="upimg" style="display:flex;align-items:center;justify-content:center;color:#5E574D;padding:24px">This letter is a photo kept on the sender’s device, so it can’t be opened here yet.</div>`;
+  } else { $('#o-sheet').className = l.s === 'nouveau' && l.r === 'plain' ? 'nvf' : ''; $('#o-sheet').innerHTML = sheetHTML(l); applyType($('#o-sheet .sheet'), l.s, l.fn, l.ic, false); }
   $('#o-env-view').hidden = true; $('#o-read').hidden = false;
   $('#putback').focus();
 }
