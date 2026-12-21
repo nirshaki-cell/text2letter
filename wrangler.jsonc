@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "text2letter",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-12-01",
+  // The app's own files. The service runs first so it can fill in link previews and answer /api and /l/ addresses.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  // Where letters are saved. Cloudflare creates this store the first time it deploys.
+  "kv_namespaces": [{ "binding": "LETTERS" }]
+}
